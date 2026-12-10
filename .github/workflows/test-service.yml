@@ -23,14 +23,14 @@ jobs:
       - name: Start application and test localhost
         run: |
           java -jar target/demo-0.0.1-SNAPSHOT.jar \
-            --server.address=0.0.0.0 --server.port=8080 > service.log 2>&1 &
+            --server.address=0.0.0.0 --server.port=8081 > service.log 2>&1 &
           SERVICE_PID=$!
           trap 'kill "$SERVICE_PID" 2>/dev/null || true' EXIT
 
           echo "Waiting for Spring Boot to start..."
           if ! curl --noproxy '*' --fail --show-error \
             --retry 20 --retry-connrefused --retry-delay 2 --max-time 2 \
-            http://127.0.0.1:8080/test; then
+            http://127.0.0.1:8081/test; then
             echo "Request failed. Application log:"
             cat service.log
             exit 1
