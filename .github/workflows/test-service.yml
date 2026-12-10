@@ -23,7 +23,7 @@ jobs:
       - name: Start application and test localhost
         run: |
           java -jar target/demo-0.0.1-SNAPSHOT.jar \
-            --server.address=127.0.0.1 --server.port=8080 > service.log 2>&1 &
+            --server.address=0.0.0.0 --server.port=8080 > service.log 2>&1 &
           SERVICE_PID=$!
           trap 'kill "$SERVICE_PID" 2>/dev/null || true' EXIT
 
