@@ -35,3 +35,8 @@ jobs:
             cat service.log
             exit 1
           fi
+       echo "Runner network addresses:"
+       hostname -I
+
+       echo "Listening sockets:"
+       ss -ltn
