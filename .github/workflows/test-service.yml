@@ -1,0 +1,37 @@
+name: Spring Boot test service
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-service:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build the application
+        run: mvn -B package
+
+      - name: Start application and test localhost
+        run: |
+          java -jar target/demo-0.0.1-SNAPSHOT.jar \
+            --server.address=127.0.0.1 --server.port=8080 > service.log 2>&1 &
+          SERVICE_PID=$!
+          trap 'kill "$SERVICE_PID" 2>/dev/null || true' EXIT
+
+          echo "Waiting for Spring Boot to start..."
+          if ! curl --noproxy '*' --fail --show-error \
+            --retry 20 --retry-connrefused --retry-delay 2 --max-time 2 \
+            http://127.0.0.1:8080/test; then
+            echo "Request failed. Application log:"
+            cat service.log
+            exit 1
+          fi
