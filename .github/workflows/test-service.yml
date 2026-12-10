@@ -40,3 +40,11 @@ jobs:
 
           echo "Listening sockets:"
           ss -ltn
+                    NETWORK_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i=1; i<=NF; i++) if ($i=="src") {print $(i+1); exit}}')
+          echo "Testing QA request: http://${NETWORK_IP}:8081/test"
+
+          if curl --noproxy '*' --silent --show-error --fail --max-time 5 "http://${NETWORK_IP}:8081/test"; then
+            echo "QA request succeeded"
+          else
+            echo "QA request failed"
+          fi
